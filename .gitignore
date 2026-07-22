@@ -1,0 +1,15 @@
+# Local virtual environment — App Service rebuilds deps from requirements.txt
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local environment secrets — use .env.example as the template
+.env

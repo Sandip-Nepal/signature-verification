@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>WireDesk — Signature Verification</title>
+<style>
+  :root{
+    --navy:#0f2a4a; --navy2:#163a63; --ink:#1b2733; --muted:#6b7a8d;
+    --line:#e4e9f0; --bg:#f5f7fb; --card:#ffffff;
+    --approve:#0f9d58; --approve-bg:#e7f6ee;
+    --review:#e08a1e; --review-bg:#fdf3e3;
+    --fraud:#d93a3a; --fraud-bg:#fdeaea;
+    --miss:#5a6b7d; --miss-bg:#eef1f5;
+    --accent:#2f6fed;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+       background:var(--bg);color:var(--ink);}
+  header{background:linear-gradient(100deg,var(--navy),var(--navy2));color:#fff;
+         padding:18px 32px;display:flex;align-items:center;gap:14px;}
+  header .logo{width:34px;height:34px;border-radius:8px;background:#fff;
+       display:grid;place-items:center;color:var(--navy);font-weight:800;font-size:18px;}
+  header h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.2px}
+  header .tag{font-size:12.5px;opacity:.8;margin-top:2px}
+  .wrap{max-width:1120px;margin:26px auto;padding:0 24px;
+        display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+        box-shadow:0 1px 2px rgba(16,42,74,.04)}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);
+           margin:0;padding:16px 18px;border-bottom:1px solid var(--line)}
+  .pad{padding:18px}
+  label.fld{display:block;font-size:12.5px;color:var(--muted);margin:0 0 6px;font-weight:600}
+  select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;
+         font-size:14px;background:#fff;color:var(--ink);margin-bottom:16px}
+  .scen{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .scen button{border:1.5px solid var(--line);background:#fff;border-radius:11px;
+       padding:11px 10px;text-align:left;cursor:pointer;transition:.15s}
+  .scen button:hover{border-color:#c3d0e4}
+  .scen button.sel{border-color:var(--accent);background:#f2f6ff;box-shadow:0 0 0 3px rgba(47,111,237,.12)}
+  .scen .t{font-size:13.5px;font-weight:700;display:block}
+  .scen .h{font-size:11.5px;color:var(--muted);margin-top:2px;display:block}
+  .upload{margin-top:14px;font-size:12.5px;color:var(--muted)}
+  .upload input{font-size:12px;margin-top:6px}
+  .run{width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;cursor:pointer;
+       background:var(--navy);color:#fff;font-size:15px;font-weight:700;letter-spacing:.2px}
+  .run:hover{background:var(--navy2)}
+  .run:disabled{opacity:.55;cursor:default}
+
+  .empty{padding:70px 30px;text-align:center;color:var(--muted)}
+  .empty svg{opacity:.35}
+  .result{padding:22px}
+  .badge{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:12px;margin-bottom:20px}
+  .badge .dot{width:14px;height:14px;border-radius:50%}
+  .badge .lbl{font-size:20px;font-weight:800}
+  .badge .bl{font-size:13px;opacity:.9;margin-top:2px}
+  .tone-approve{background:var(--approve-bg)} .tone-approve .dot{background:var(--approve)} .tone-approve .lbl{color:var(--approve)}
+  .tone-review{background:var(--review-bg)} .tone-review .dot{background:var(--review)} .tone-review .lbl{color:var(--review)}
+  .tone-fraud{background:var(--fraud-bg)} .tone-fraud .dot{background:var(--fraud)} .tone-fraud .lbl{color:var(--fraud)}
+  .tone-missing{background:var(--miss-bg)} .tone-missing .dot{background:var(--miss)} .tone-missing .lbl{color:var(--miss)}
+
+  .sigs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+  .sig{border:1px solid var(--line);border-radius:11px;overflow:hidden}
+  .sig .cap{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;
+            letter-spacing:.6px;padding:9px 12px;border-bottom:1px solid var(--line);background:#fafbfd}
+  .sig img{display:block;width:100%;height:150px;object-fit:contain;background:#fff;padding:8px}
+
+  .scorerow{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+  .scorerow .big{font-size:34px;font-weight:800}
+  .scorerow .th{font-size:13px;color:var(--muted)}
+  .bar{height:12px;border-radius:7px;background:#eef1f6;position:relative;overflow:hidden;margin:6px 0 4px}
+  .bar > i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+  .thmark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
+  .metrics{margin-top:18px;display:grid;gap:12px}
+  .metric .mtop{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+  .metric .mbar{height:7px;border-radius:5px;background:#eef1f6;overflow:hidden}
+  .metric .mbar > i{display:block;height:100%;background:var(--accent);border-radius:5px}
+  .meta{margin-top:18px;font-size:12px;color:var(--muted);display:flex;gap:18px;flex-wrap:wrap;
+        border-top:1px solid var(--line);padding-top:14px}
+  .meta b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">W</div>
+  <div>
+    <h1>WireDesk · Signature Verification</h1>
+    <div class="tag">AI signature presence &amp; consistency analysis for banking documents</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h2>Transaction</h2>
+    <div class="pad">
+      <label class="fld">Customer (reference on file)</label>
+      <select id="customer"></select>
+      <label class="fld">Document type</label>
+      <select id="docType"></select>
+
+      <label class="fld">Submitted signature</label>
+      <div class="scen" id="scenarios"></div>
+
+      <div class="upload">
+        …or upload your own signature image:
+        <input type="file" id="upload" accept="image/*"/>
+      </div>
+
+      <button class="run" id="run">Verify signature</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Verification result</h2>
+    <div id="out">
+      <div class="empty">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M4 18c3-6 5-6 7 0s4 3 5-2"/><path d="M3 21h18"/></svg>
+        <p>Pick a customer, a document type and a submitted signature, then click <b>Verify signature</b>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let CFG=null, scenario="genuine", uploadFile=null;
+
+async function boot(){
+  CFG = await (await fetch("/api/config")).json();
+  const cust=document.getElementById("customer");
+  CFG.customers.forEach(c=>cust.add(new Option(c.name+"  ("+c.account+")", c.id)));
+  const dt=document.getElementById("docType");
+  CFG.doc_types.forEach(d=>dt.add(new Option(d.label+"  · threshold "+d.threshold, d.id)));
+  const sc=document.getElementById("scenarios");
+  CFG.scenarios.forEach((s,i)=>{
+    const b=document.createElement("button");
+    b.innerHTML="<span class='t'>"+s.label+"</span><span class='h'>"+s.hint+"</span>";
+    b.className = i===0?"sel":"";
+    b.onclick=()=>{scenario=s.id; uploadFile=null; document.getElementById("upload").value="";
+      [...sc.children].forEach(x=>x.classList.remove("sel")); b.classList.add("sel");};
+    sc.appendChild(b);
+  });
+  document.getElementById("upload").onchange=e=>{
+    uploadFile=e.target.files[0]||null;
+    if(uploadFile){scenario=null; [...sc.children].forEach(x=>x.classList.remove("sel"));}
+  };
+  document.getElementById("run").onclick=run;
+}
+
+function pct(x){return Math.round(x*100);}
+
+async function run(){
+  const btn=document.getElementById("run");
+  btn.disabled=true; btn.textContent="Analyzing…";
+  const fd=new FormData();
+  fd.append("customer_id", document.getElementById("customer").value);
+  fd.append("doc_type", document.getElementById("docType").value);
+  if(uploadFile){ fd.append("file", uploadFile); }
+  else { fd.append("scenario", scenario); }
+  let r;
+  try{ r = await (await fetch("/api/verify",{method:"POST",body:fd})).json(); }
+  finally{ btn.disabled=false; btn.textContent="Verify signature"; }
+  render(r);
+}
+
+function render(r){
+  const out=document.getElementById("out");
+  let scoreBlock="";
+  if(r.present && r.final_score!=null){
+    const s=pct(r.final_score), th=pct(r.threshold);
+    const barColor = r.tone==="approve"?"var(--approve)":(r.tone==="fraud"?"var(--fraud)":"var(--review)");
+    let metrics="";
+    for(const [k,v] of Object.entries(r.metrics)){
+      metrics+="<div class='metric'><div class='mtop'><span>"+k+"</span><span>"+pct(v)+"%</span></div>"
+             +"<div class='mbar'><i style='width:"+pct(v)+"%'></i></div></div>";
+    }
+    scoreBlock=
+      "<div class='scorerow'><span class='big'>"+s+"%</span>"
+      +"<span class='th'>match confidence &nbsp;·&nbsp; auto-approve at "+th+"%</span></div>"
+      +"<div class='bar'><i style='width:"+s+"%;background:"+barColor+"'></i>"
+      +"<span class='thmark' style='left:"+th+"%'></span></div>"
+      +"<div class='metrics'>"+metrics+"</div>";
+  }
+  out.innerHTML=
+    "<div class='result'>"
+    +"<div class='badge tone-"+r.tone+"'><span class='dot'></span>"
+    +"<div><div class='lbl'>"+r.decision_label+"</div><div class='bl'>"+r.blurb+"</div></div></div>"
+    +"<div class='sigs'>"
+    +"<div class='sig'><div class='cap'>Reference on file — "+r.customer+"</div><img src='"+r.reference_img+"'/></div>"
+    +"<div class='sig'><div class='cap'>Submitted signature</div><img src='"+r.submitted_img+"'/></div>"
+    +"</div>"
+    +scoreBlock
+    +"<div class='meta'><span>Customer: <b>"+r.customer+"</b></span>"
+    +"<span>Account: <b>"+r.account+"</b></span>"
+    +"<span>Signature present: <b>"+(r.present?"Yes":"No")+"</b></span>"
+    +"<span>Processed in <b>"+r.processing_ms+" ms</b></span></div>"
+    +"</div>";
+}
+boot();
+</script>
+</body>
+</html>

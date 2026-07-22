@@ -1,0 +1,26 @@
+# ============================================================
+# WireDesk — Signature Verification (interactive demo)
+# iLink Digital | Retail Banking
+#
+# Offline demo: classical computer-vision scoring only —
+# no Azure, no internet, no trained model. These are the only
+# packages the demo needs.
+# ============================================================
+
+fastapi==0.111.0                     # REST API framework
+uvicorn[standard]==0.29.0            # ASGI server
+gunicorn==22.0.0                     # process manager for Azure App Service
+python-multipart==0.0.9              # multipart form data (file upload)
+pydantic==2.7.1                      # JSON request model (verify-json)
+
+numpy==1.26.4                        # array operations
+opencv-python-headless==4.9.0.80     # image processing (cv2), headless
+scikit-image==0.23.2                 # SSIM structural similarity
+
+# ------------------------------------------------------------
+# Production / delivery-phase stack (NOT needed for the demo):
+# PyTorch + torchvision (trained SigNet model), azure-storage-blob,
+# azure-ai-formrecognizer / azure-ai-vision (Document Intelligence),
+# azure-identity, pydantic, etc. Added when the deep-learning model
+# and Azure integration are built out on the client's data.
+# ------------------------------------------------------------
